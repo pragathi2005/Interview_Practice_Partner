@@ -109,7 +109,7 @@ Example of the JSON format (do NOT include comments):
             data = [data]
 
         # Limit to 20 just in case
-        return data[:16]
+        return data[:20]
 
     except Exception as e:
         print("❌ Error parsing question JSON from Gemini:", e)
