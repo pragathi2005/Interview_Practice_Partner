@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Choose Input Method</h2>
+
+<div class="card">
+    <h3>1. Manual Input</h3>
+
+    <form action="{{ url_for('submit_manual') }}" method="POST">
+        <label>Company</label>
+        <input type="text" name="company" required>
+
+        <label>Role</label>
+        <input type="text" name="role" required>
+
+        <label>Round</label>
+        <select name="round" required>
+            <option value="TR">TR</option>
+            <option value="HR">HR</option>
+            <option value="Communication">Communication</option>
+        </select>
+
+        <label>Difficulty</label>
+        <select name="difficulty" required>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+        </select>
+
+        <button type="submit">Submit</button>
+    </form>
+</div>
+
+<br>
+
+<div class="card">
+    <h3>2. Upload Document</h3>
+
+    <form action="{{ url_for('upload_doc') }}" method="POST" enctype="multipart/form-data">
+        <input type="file" name="docfile" accept=".pdf,.txt,.doc,.docx" required>
+        <button type="submit">Upload</button>
+    </form>
+</div>
+
+{% endblock %}

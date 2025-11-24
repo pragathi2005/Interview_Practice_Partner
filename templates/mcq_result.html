@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>MCQ Test Results</h2>
+
+<div class="card">
+    <h3>Your Score</h3>
+    <p><b>{{ score }}/100</b></p>
+    <p>You answered {{ correct }} out of {{ total_questions }} questions correctly.</p>
+</div>
+
+<br>
+
+<h3>Question-wise Review</h3>
+
+{% for q in mcqs %}
+    {% set i = loop.index0 %}
+    {% set ans = user_answers[i] %}
+
+    <div class="card" style="margin-bottom: 20px;">
+        <p><b>Q{{ loop.index }}:</b> {{ q.question }}</p>
+        <p><b>Your Answer:</b> {{ ans }}</p>
+        <p><b>Correct Answer:</b> {{ q.correct_option }}</p>
+
+        {% if ans == q.correct_option %}
+            <p style="color: green; font-weight: bold;">✔ Correct</p>
+        {% else %}
+            <p style="color: red; font-weight: bold;">✘ Wrong</p>
+        {% endif %}
+    </div>
+{% endfor %}
+
+<br>
+
+<a href="{{ url_for('mcq_test') }}" class="btn">Retake MCQ Test</a>
+<a href="{{ url_for('learning_options') }}" class="btn">Back</a>
+
+{% endblock %}

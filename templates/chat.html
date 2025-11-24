@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>AI Interview – Chat Mode</h2>
+
+<div class="card">
+    <p>This interview has <b>16 questions</b> across:
+        Technical, DSA, Communication, Logical Reasoning.</p>
+    <p>Answer each question honestly. At the end, you’ll get a score and feedback.</p>
+</div>
+
+<div class="card" id="chatArea" style="max-height: 400px; overflow-y: auto;">
+    <div id="chatBox"></div>
+</div>
+
+<div class="card">
+    <form id="chatForm">
+        <label for="userMessage">Your answer:</label>
+        <textarea id="userMessage" rows="4" required></textarea><br>
+        <button type="submit">Send Answer</button>
+    </form>
+</div>
+
+<script>
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const userMessageInput = document.getElementById("userMessage");
+
+    function appendMessage(sender, text) {
+        const p = document.createElement("p");
+        p.innerHTML = "<b>" + sender + ":</b> " + text;
+        chatBox.appendChild(p);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function getNextQuestion(answer) {
+        const payload = { answer: answer };
+
+        const res = await fetch("/chat_next", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (data.done) {
+            appendMessage("AI", data.message);
+            // Redirect to results after a short delay
+            setTimeout(() => {
+                window.location.href = "/results";
+            }, 2000);
+            return;
+        }
+
+        const qNum = data.question_number;
+        const total = data.total_questions;
+        const category = data.category;
+        const question = data.question;
+
+        appendMessage("AI", "[Q" + qNum + "/" + total + " - " + category + "] " + question);
+    }
+
+    // First load: get the first question (no answer yet)
+    window.onload = function () {
+        appendMessage("AI", "Hi! Let's start your interview. I will ask you 16 questions.");
+        getNextQuestion(null);
+    };
+
+    chatForm.onsubmit = function (e) {
+        e.preventDefault();
+        const userText = userMessageInput.value.trim();
+        if (!userText) return;
+
+        appendMessage("You", userText);
+        userMessageInput.value = "";
+
+        getNextQuestion(userText);
+    };
+</script>
+
+{% endblock %}

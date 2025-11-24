@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Interview Results</h2>
+
+<!-- Overall Score -->
+<div class="card">
+    <h3 style="text-align:center; font-size:24px;">
+        ⭐ Overall Score: <span style="color:#d63384;">{{ overall_score }}</span>/100 ⭐
+    </h3>
+</div>
+
+<!-- Category Scores + Pie Chart -->
+<div class="card">
+    <h3>Category-wise Scores</h3>
+
+    <ul style="font-size:18px; line-height:1.6;">
+        <li><b>Technical:</b> {{ category_scores["Technical"] }}</li>
+        <li><b>DSA:</b> {{ category_scores["DSA"] }}</li>
+        <li><b>Communication:</b> {{ category_scores["Communication"] }}</li>
+        <li><b>Logical Reasoning:</b> {{ category_scores["Logical Reasoning"] }}</li>
+    </ul>
+
+    <div style="display:flex; justify-content:center; margin-top:20px;">
+        <canvas id="scoreChart" width="350" height="350"></canvas>
+    </div>
+</div>
+
+<!-- Feedback Section -->
+<div class="card">
+    <h3>Detailed Feedback</h3>
+
+    <h4>Technical</h4>
+    <p>{{ feedback["Technical"] }}</p>
+
+    <h4>DSA</h4>
+    <p>{{ feedback["DSA"] }}</p>
+
+    <h4>Communication</h4>
+    <p>{{ feedback["Communication"] }}</p>
+
+    <h4>Logical Reasoning</h4>
+    <p>{{ feedback["Logical Reasoning"] }}</p>
+
+    <h4>Overall Summary</h4>
+    <p>{{ feedback["overall"] }}</p>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Prevent Chart.js from breaking when scores are undefined
+const t = {{ category_scores["Technical"] or 0 }};
+const d = {{ category_scores["DSA"] or 0 }};
+const c = {{ category_scores["Communication"] or 0 }};
+const l = {{ category_scores["Logical Reasoning"] or 0 }};
+
+const ctx = document.getElementById('scoreChart').getContext('2d');
+
+new Chart(ctx, {
+    type: 'pie',
+    data: {
+        labels: ['Technical', 'DSA', 'Communication', 'Logical Reasoning'],
+        datasets: [{
+            label: 'Category Scores',
+            data: [t, d, c, l],
+            backgroundColor: [
+                '#ff99c8',
+                '#fcf6bd',
+                '#d0f4de',
+                '#a9def9'
+            ],
+            borderColor: '#ffffff',
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+    }
+});
+</script>
+
+{% endblock %}

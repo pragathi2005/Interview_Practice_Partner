@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Select Your Practice Mode</h2>
+
+<div class="card">
+  <h3>1. Chat-based Interview</h3>
+  <p>15 AI-generated questions in text chat format with detailed feedback.</p>
+  <a href="{{ url_for('chat_interview') }}">
+    <button>Start Chat Interview</button>
+  </a>
+</div>
+
+<div class="card">
+  <h3>2. Voice-based Interview</h3>
+  <p>Real-time voice conversation with the AI interviewer. No camera required.</p>
+  <a href="{{ url_for('voice_interview') }}">
+
+    <button>Start Voice Interview</button>
+  </a>
+</div>
+
+<div class="card">
+  <h3>3. MCQ Test</h3>
+  <p>15-question mixed MCQ test across Technical, DSA, Communication, and Logical Reasoning.</p>
+  <a href="{{ url_for('mcq_test') }}">
+    <button>Start MCQ Test</button>
+  </a>
+</div>
+
+{% endblock %}

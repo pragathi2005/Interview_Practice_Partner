@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.container {
+    max-width: 700px;
+    margin: 30px auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+#question-box {
+    font-size: 20px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+#status {
+    font-size: 18px;
+    color: #444;
+    margin-top: 10px;
+}
+
+.btn {
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    margin-right: 10px;
+    background: #a80c89; /* dark pink */
+    color: white;
+}
+
+.btn:disabled {
+    background: #888;
+}
+</style>
+
+<div class="container">
+    <h2>🎤 Voice Interview</h2>
+
+    <div id="question-box">Click START to begin.</div>
+
+    <button id="startBtn" class="btn">Start Interview</button>
+    <button id="stopBtn" class="btn" disabled>Stop Speaking</button>
+    <button id="finishBtn" class="btn" disabled>Finish Interview</button>
+
+    <div id="status"></div>
+</div>
+
+<script>
+let questions = [
+    "Tell me about yourself.",
+    "What are your strengths and weaknesses?",
+    "Explain OOP in simple words.",
+    "What is a linked list?",
+    "Why should we hire you?",
+    "Describe a challenge you solved.",
+    "Explain normalization in databases.",
+    "What is a deadlock?",
+    "Where do you see yourself in 5 years?",
+    "Do you have any questions for us?"
+];
+
+let current = 0;
+let answers = [];
+let recognition;
+
+// 🔊 FEMALE TTS
+function speak(text) {
+    let msg = new SpeechSynthesisUtterance(text);
+    msg.pitch = 1;
+    msg.rate = 0.92;
+
+    let voices = speechSynthesis.getVoices();
+    let female =
+        voices.find(v => v.name.includes("Female")) ||
+        voices.find(v => v.name.includes("Zira")) ||
+        voices.find(v => v.name.includes("Google UK English Female")) ||
+        voices.find(v => v.lang === "en-GB") ||
+        voices[0];
+
+    msg.voice = female;
+
+    speechSynthesis.cancel(); // clears previous speech
+    speechSynthesis.speak(msg);
+}
+
+// ------------------- START INTERVIEW ----------------------
+document.getElementById("startBtn").onclick = () => {
+    current = 0;
+    answers = [];
+    document.getElementById("finishBtn").disabled = false; // enable manual finish
+    askQuestion();
+};
+
+function askQuestion() {
+    if (current >= questions.length) return finishInterview();
+
+    let q = questions[current];
+    document.getElementById("question-box").innerText = q;
+    speak(q);
+
+    // WAIT 5 seconds before listening
+    setTimeout(() => {
+        startListening();
+    }, 5000);
+}
+
+// ------------------ VOICE RECOGNITION ----------------------
+function startListening() {
+    document.getElementById("status").innerText = "🎙️ Listening...";
+    document.getElementById("stopBtn").disabled = false;
+
+    recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    recognition.onresult = (event) => {
+        let transcript = event.results[0][0].transcript;
+        answers.push(transcript);
+
+        document.getElementById("status").innerText =
+            "Captured answer: " + transcript;
+
+        document.getElementById("stopBtn").disabled = true;
+
+        setTimeout(() => {
+            current++;
+            askQuestion();
+        }, 1200);
+    };
+
+    // if speech fails → we still progress
+    recognition.onerror = (e) => {
+        document.getElementById("status").innerText = "Error: " + e.error;
+
+        answers.push("(No speech detected)");
+
+        current++;
+        if (current >= questions.length) finishInterview();
+        else askQuestion();
+    };
+
+    recognition.start();
+}
+
+// User manually stops
+document.getElementById("stopBtn").onclick = () => {
+    if (recognition) {
+        recognition.stop();
+        document.getElementById("status").innerText = "Stopped by user.";
+        document.getElementById("stopBtn").disabled = true;
+    }
+};
+
+// ---------------- FINISH INTERVIEW -------------------------
+document.getElementById("finishBtn").onclick = () => {
+    finishInterview();
+};
+
+function finishInterview() {
+    speak("Your interview is complete. You can now request feedback.");
+
+    fetch("/voice_feedback_local", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({answers})
+    });
+
+    document.getElementById("question-box").innerText =
+        "Interview Completed!";
+
+    document.getElementById("status").innerHTML = `
+        <button class="btn" onclick="getAIFeedback()">Generate Feedback</button>
+        <div id="feedback" style="margin-top:15px;"></div>
+    `;
+}
+
+// ---------------- GET AI FEEDBACK --------------------------
+function getAIFeedback() {
+    document.getElementById("feedback").innerText = "Generating feedback...";
+
+    fetch("/voice_ai_feedback", { method: "POST" })
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById("feedback").innerText = data.error;
+                return;
+            }
+
+            const fb = data.feedback;
+
+            let text = `
+⭐ Overall Score: ${fb.overall_score}/100
+
+🔧 Technical: ${fb.technical_feedback}
+📘 DSA: ${fb.dsa_feedback}
+🗣️ Communication: ${fb.communication_feedback}
+🧠 Logical Reasoning: ${fb.logical_feedback}
+
+📄 Summary:
+${fb.summary}
+            `;
+
+            document.getElementById("feedback").innerText = text;
+
+            speak(fb.summary);
+        });
+}
+</script>
+
+{% endblock %}

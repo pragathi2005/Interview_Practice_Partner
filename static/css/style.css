@@ -1,0 +1,107 @@
+/* Background glossy purple gradient */
+body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #d8c3ff, #b392f0, #d4b5ff);
+    min-height: 100vh;
+    padding: 30px 0;
+    color: #2d2145;
+}
+
+/* Center page */
+.container {
+    width: 80%;
+    max-width: 900px;
+    margin: auto;
+}
+
+/* Glossy Card UI */
+.card {
+    background: rgba(255, 255, 255, 0.85);
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 16px;
+    border: 1px solid #a989ff; /* soft purple border */
+    box-shadow: 0 8px 20px rgba(112, 63, 234, 0.25);
+    backdrop-filter: blur(5px);
+}
+
+/* Titles */
+h1, h2, h3 {
+    color: #6c2bd9;  /* Royal Purple */
+    text-shadow: 0 2px 10px rgba(124, 77, 255, 0.3);
+}
+
+/* Input Fields */
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    margin-bottom: 18px;
+    border: 1px solid #b79cff;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.95);
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #7a4bff;
+    box-shadow: 0 0 8px rgba(125, 72, 255, 0.4);
+    outline: none;
+}
+
+/* Buttons – purple glossy */
+button {
+    background: linear-gradient(135deg, #7b2fff, #6a19d6);
+    padding: 12px 22px;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.25s ease;
+    box-shadow: 0 4px 12px rgba(102, 51, 204, 0.4);
+}
+
+button:hover {
+    background: linear-gradient(135deg, #8d47ff, #7420e8);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(102, 51, 204, 0.5);
+}
+
+/* Chat area glossy */
+#chatArea {
+    background: rgba(255,255,255,0.92);
+    border: 1px solid #c2aaff;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(112, 63, 234, 0.2);
+}
+
+/* Chat message bubbles */
+#chatBox p {
+    background: #f3eaff;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    border-left: 5px solid #8648ff;
+    box-shadow: 0 3px 10px rgba(124, 77, 255, 0.25);
+}
+
+/* Status / Feedback Box */
+#status {
+    font-size: 18px;
+    color: #3b2a63;
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(245, 235, 255, 0.8);
+    border: 1px solid #bba3ff;
+    min-height: 45px;
+    box-shadow: 0 4px 12px rgba(112, 63, 234, 0.15);
+}
+
+#status #feedback {
+    margin-top: 12px;
+    white-space: pre-line;
+}
